@@ -47,8 +47,16 @@ async function main() {
   const partitionAddr = await partition.getAddress();
   console.log("   PartitionManager:", partitionAddr);
 
-  // ── 5. Wire up roles ──────────────────────────────────────────
-  console.log("\n5. Granting roles...");
+  // ── 5. LandMarketplace (buyLand / getLandPrice + ensureDemoLands) ─
+  console.log("5. Deploying LandMarketplace...");
+  const LandMarketplace = await hre.ethers.getContractFactory("LandMarketplace");
+  const landMarket = await LandMarketplace.deploy(registryAddr, deployer.address);
+  await landMarket.waitForDeployment();
+  const landMarketAddr = await landMarket.getAddress();
+  console.log("   LandMarketplace:", landMarketAddr);
+
+  // ── 6. Wire up roles ──────────────────────────────────────────
+  console.log("\n6. Granting roles...");
 
   const REGISTRAR_ROLE  = hre.ethers.keccak256(hre.ethers.toUtf8Bytes("REGISTRAR_ROLE"));
   const RULE_ENGINE_ROLE = hre.ethers.keccak256(hre.ethers.toUtf8Bytes("RULE_ENGINE_ROLE"));
@@ -64,17 +72,27 @@ async function main() {
   await registry.grantRole(REGISTRAR_ROLE, partitionAddr);
   console.log("   REGISTRAR_ROLE → PartitionManager");
 
+  await registry.grantRole(REGISTRAR_ROLE, landMarketAddr);
+  console.log("   REGISTRAR_ROLE → LandMarketplace (ensureDemoLands mint + registrar approval)");
+
   // Grant RULE_ENGINE_ROLE to deployer (will be replaced by rule engine wallet)
   await registry.grantRole(RULE_ENGINE_ROLE, deployer.address);
   console.log("   RULE_ENGINE_ROLE → Deployer (replace with engine wallet)");
 
-  // ── 6. Export ABIs for rule engine and frontend ───────────────
-  console.log("\n6. Exporting ABIs...");
+  // ── 7. On-chain demo parcels (token 1 & 2), prices, marketplace approval ──
+  console.log("\n7. Ensuring demo lands via LandMarketplace.ensureDemoLands()...");
+  await (await landMarket.ensureDemoLands()).wait();
+  console.log("   Token 1 @ 2.5 ETH, token 2 @ 1.8 ETH (minted to demoSeller = deployer if missing)");
+
+  // ── 8. Export ABIs for rule engine and frontend ───────────────
+  console.log("\n8. Exporting ABIs...");
+  fs.mkdirSync("abi", { recursive: true });
   const contracts = [
     { name: "PropertyRegistry",  artifact: "PropertyRegistry" },
     { name: "InheritanceManager", artifact: "InheritanceManager" },
     { name: "JointSaleManager",   artifact: "JointSaleManager" },
     { name: "PartitionManager",   artifact: "PartitionManager" },
+    { name: "LandMarketplace",    artifact: "LandMarketplace" },
   ];
 
   for (const c of contracts) {
@@ -86,7 +104,15 @@ async function main() {
     console.log(`   ABI exported: abi/${c.name}.json`);
   }
 
-  // ── 7. Save deployment addresses ─────────────────────────────
+  fs.mkdirSync("engine/abi", { recursive: true });
+  const lmAbi = await hre.artifacts.readArtifact("LandMarketplace");
+  fs.writeFileSync(
+    "./engine/abi/landMarketplace.json",
+    JSON.stringify(lmAbi.abi, null, 2)
+  );
+  console.log("   ABI exported: engine/abi/landMarketplace.json (for Vite @engine import)");
+
+  // ── 9. Save deployment addresses ─────────────────────────────
   const addresses = {
     network: hre.network.name,
     deployedAt: new Date().toISOString(),
@@ -96,11 +122,28 @@ async function main() {
       InheritanceManager:  inheritanceAddr,
       JointSaleManager:    jointSaleAddr,
       PartitionManager:    partitionAddr,
+      LandMarketplace:     landMarketAddr,
     }
   };
 
   fs.writeFileSync("./deployment.json", JSON.stringify(addresses, null, 2));
-  console.log("\n7. Deployment saved to deployment.json");
+  console.log("\n9. Deployment saved to deployment.json");
+
+  const localhostDir = "contracts/deployments/localhost";
+  fs.mkdirSync(localhostDir, { recursive: true });
+  const localhostPath = `${localhostDir}/deployment.json`;
+  const localhostPayload = {
+    ...addresses,
+    network: "localhost",
+  };
+  fs.writeFileSync(localhostPath, JSON.stringify(localhostPayload, null, 2));
+  console.log("   Also saved:", localhostPath);
+
+  const fePublicDir = "frontend/public/contracts/deployments/localhost";
+  fs.mkdirSync(fePublicDir, { recursive: true });
+  const fePublic = `${fePublicDir}/deployment.json`;
+  fs.writeFileSync(fePublic, JSON.stringify(localhostPayload, null, 2));
+  console.log("   Frontend fetch copy:", fePublic);
 
   // ── Summary ───────────────────────────────────────────────────
   console.log("\n=== Deployment Complete ===");
@@ -108,11 +151,13 @@ async function main() {
   console.log("InheritanceManager: ", inheritanceAddr);
   console.log("JointSaleManager:   ", jointSaleAddr);
   console.log("PartitionManager:   ", partitionAddr);
+  console.log("LandMarketplace:    ", landMarketAddr);
   console.log("\nAdd these to your .env file:");
   console.log(`PROPERTY_REGISTRY_ADDRESS=${registryAddr}`);
   console.log(`INHERITANCE_ADDRESS=${inheritanceAddr}`);
   console.log(`JOINT_SALE_ADDRESS=${jointSaleAddr}`);
   console.log(`PARTITION_ADDRESS=${partitionAddr}`);
+  console.log(`LAND_MARKETPLACE_ADDRESS=${landMarketAddr}`);
 }
 
 main()

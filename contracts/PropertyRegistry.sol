@@ -4,7 +4,6 @@ pragma solidity ^0.8.20;
 import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
-import "@openzeppelin/contracts/utils/Counters.sol";
 
 /**
  * @title PropertyRegistry
@@ -20,21 +19,21 @@ import "@openzeppelin/contracts/utils/Counters.sol";
  */
 contract PropertyRegistry is ERC721URIStorage, AccessControl {
 
-    // ── Roles ──────────────────────────────────────────────
+    // -- Roles ----------------------------------------------
     bytes32 public constant REGISTRAR_ROLE = keccak256("REGISTRAR_ROLE");
     bytes32 public constant RULE_ENGINE_ROLE = keccak256("RULE_ENGINE_ROLE");
 
-    // ── State ──────────────────────────────────────────────
+    // -- State ----------------------------------------------
     uint256 private _tokenIdCounter;
 
     // Property status enum
     enum Status {
-        ACTIVE,               // Normal — transfers allowed
-        SUCCESSION_PENDING,   // Owner died — no transfers
+        ACTIVE,               // Normal - transfers allowed
+        SUCCESSION_PENDING,   // Owner died - no transfers
         NOTICE_PENDING,       // 90-day window open
         JOINT_SALE_PROPOSED,  // Joint sale in progress
         PARTITION_PROPOSED,   // Partition in progress
-        FROZEN,               // Flagged — blocked by rule engine
+        FROZEN,               // Flagged - blocked by rule engine
         BURNED                // Destroyed (partition/sale complete)
     }
 
@@ -73,7 +72,7 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
     mapping(uint256 => NoticeWindow) public noticeWindows;
     mapping(uint256 => address[])    public propertyObjectors; // objectors per token
 
-    // ── Events ─────────────────────────────────────────────
+    // -- Events ---------------------------------------------
     event PropertyMinted(
         uint256 indexed tokenId,
         address indexed owner,
@@ -89,13 +88,13 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
     event ObjectionRaised(uint256 indexed tokenId, address objector, string evidenceCID);
     event TransferAttemptBlocked(uint256 indexed tokenId, address from, address to, string reason);
 
-    // ── Constructor ────────────────────────────────────────
+    // -- Constructor ----------------------------------------
     constructor() ERC721("DeedChain Property", "DEED") {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         _grantRole(REGISTRAR_ROLE, msg.sender);
     }
 
-    // ── Modifiers ──────────────────────────────────────────
+    // -- Modifiers ------------------------------------------
     modifier notFrozen(uint256 tokenId) {
         require(
             !disputeFlags[tokenId].active,
@@ -112,7 +111,7 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
         _;
     }
 
-    // ── Core: Mint ─────────────────────────────────────────
+    // -- Core: Mint -----------------------------------------
     /**
      * @dev Register a new property as an NFT.
      * Called by registrar when a new property is onboarded.
@@ -163,7 +162,16 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
         return tokenId;
     }
 
-    // ── Core: Burn ─────────────────────────────────────────
+    /**
+     * @dev Registrar-only: approve marketplace to transfer `tokenId` (seller is current owner).
+     * Used by LandMarketplace.ensureDemoLands so buys can use safeTransferFrom without seller tx.
+     */
+    function registrarApproveMarketplace(uint256 tokenId, address marketplace) external onlyRole(REGISTRAR_ROLE) {
+        address owner = _requireOwned(tokenId);
+        _approve(marketplace, tokenId, owner);
+    }
+
+    // -- Core: Burn -----------------------------------------
     /**
      * @dev Burn a property NFT (used in partition and joint sale).
      * The property must be ACTIVE or in appropriate state.
@@ -181,16 +189,16 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
         emit PropertyBurned(tokenId, reason);
     }
 
-    // ── Core: Transfer Override ────────────────────────────
+    // -- Core: Transfer Override ----------------------------
     /**
      * @dev Override ERC-721 transfer to enforce dispute flag and status checks.
-     * This is the structural freeze mechanism — no code path bypasses this.
+     * This is the structural freeze mechanism - no code path bypasses this.
      */
     function _update(
         address to,
         uint256 tokenId,
         address auth
-    ) internal override returns (address) {
+    ) internal override(ERC721) returns (address) {
         // Allow minting (from == 0) and burning (to == 0) freely
         if (to != address(0) && _ownerOf(tokenId) != address(0)) {
             // Block if frozen
@@ -209,12 +217,12 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
                 "Property not in transferable state"
             );
         }
-        return super._update(to, tokenId, auth);
+            return super._update(to, tokenId, auth);  // only works in OZ v5 ERC721
     }
 
-    // ── Dispute Flag ───────────────────────────────────────
+    // -- Dispute Flag ---------------------------------------
     /**
-     * @dev Flag a property — called by rule engine automatically.
+     * @dev Flag a property - called by rule engine automatically.
      * Immediately blocks all transfers on this token.
      *
      * @param tokenId     Property to flag
@@ -245,7 +253,7 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
     }
 
     /**
-     * @dev Clear a dispute flag — called by verified registrar after review.
+     * @dev Clear a dispute flag - called by verified registrar after review.
      */
     function clearFlag(
         uint256 tokenId,
@@ -260,7 +268,7 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
         emit StatusChanged(tokenId, Status.FROZEN, newStatus);
     }
 
-    // ── Status Management ──────────────────────────────────
+    // -- Status Management ----------------------------------
     function setStatus(
         uint256 tokenId,
         Status newStatus
@@ -270,7 +278,7 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
         emit StatusChanged(tokenId, old, newStatus);
     }
 
-    // ── Notice Window ──────────────────────────────────────
+    // -- Notice Window --------------------------------------
     /**
      * @dev Open a public notice window for a property.
      * @param duration 7776000 = 90 days, 5184000 = 60 days (in seconds)
@@ -297,7 +305,7 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
 
     /**
      * @dev Raise an objection during the notice window.
-     * Any address can call this — represents a claimant submitting evidence.
+     * Any address can call this - represents a claimant submitting evidence.
      */
     function raiseObjection(
         uint256 tokenId,
@@ -348,7 +356,7 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
         emit NoticeWindowClosed(tokenId, nw.objectionCount);
     }
 
-    // ── View Helpers ───────────────────────────────────────
+    // -- View Helpers ---------------------------------------
     function getProperty(uint256 tokenId) external view returns (Property memory) {
         return properties[tokenId];
     }
@@ -373,7 +381,7 @@ contract PropertyRegistry is ERC721URIStorage, AccessControl {
         return _tokenIdCounter;
     }
 
-    // ── Interface Support ──────────────────────────────────
+    // -- Interface Support ----------------------------------
     function supportsInterface(bytes4 interfaceId)
         public view override(ERC721URIStorage, AccessControl)
         returns (bool)

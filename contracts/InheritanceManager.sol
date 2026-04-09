@@ -11,7 +11,7 @@ import "./PropertyRegistry.sol";
  *
  * MECHANISM:
  * 1. Registrar calls initiateSuccession() with death cert hash
- * 2. Original NFT status → SUCCESSION_PENDING
+ * 2. Original NFT status -> SUCCESSION_PENDING
  * 3. 90-day notice window opens on PropertyRegistry
  * 4. Registrar confirms heir list via confirmHeirs()
  * 5. Original NFT burned
@@ -67,7 +67,7 @@ contract InheritanceManager is ERC1155, AccessControl {
         _grantRole(REGISTRAR_ROLE, msg.sender);
     }
 
-    // ── Step 1: Initiate Succession ────────────────────────
+    // -- Step 1: Initiate Succession ------------------------
     /**
      * @dev Called by registrar when owner death is verified.
      * Freezes the property for succession processing.
@@ -100,15 +100,15 @@ contract InheritanceManager is ERC1155, AccessControl {
         emit SuccessionInitiated(propertyId, deathCertCID);
     }
 
-    // ── Step 2: Confirm Heirs ──────────────────────────────
+    // -- Step 2: Confirm Heirs ------------------------------
     /**
      * @dev Registrar confirms the verified heir list after KYC.
-     * shares[] are in basis points — must sum to exactly 10000.
+     * shares[] are in basis points - must sum to exactly 10000.
      *
      * @param propertyId Property NFT token ID
      * @param heirs      Array of heir wallet addresses (Aadhaar-linked)
      * @param shares     Share per heir in basis points (10000 = 100%)
-     */
+     */     
     function confirmHeirs(
         uint256 propertyId,
         address[] memory heirs,
@@ -131,7 +131,7 @@ contract InheritanceManager is ERC1155, AccessControl {
         emit HeirsConfirmed(propertyId, heirs, shares);
     }
 
-    // ── Step 3: Complete Inheritance ───────────────────────
+    // -- Step 3: Complete Inheritance -----------------------
     /**
      * @dev Burn original NFT and mint ERC-1155 fractional tokens to each heir.
      * Can only be called after notice window closes with no objections.
@@ -145,7 +145,7 @@ contract InheritanceManager is ERC1155, AccessControl {
 
         PropertyRegistry.NoticeWindow memory nw = registry.getNoticeWindow(propertyId);
         require(nw.closed, "Notice window not yet closed");
-        require(nw.objectionCount == 0, "Has objections — cannot auto-complete");
+        require(nw.objectionCount == 0, "Has objections - cannot auto-complete");
 
         // Burn the original NFT
         registry.burnProperty(propertyId, "Inheritance: fractional tokens minted");
@@ -167,7 +167,7 @@ contract InheritanceManager is ERC1155, AccessControl {
         emit FractionalTokensMinted(propertyId, se.heirs);
     }
 
-    // ── Joint Sale from Fractional ─────────────────────────
+    // -- Joint Sale from Fractional -------------------------
     /**
      * @dev Each heir gives consent for joint sale.
      * ALL heirs must consent (100% threshold).
@@ -227,7 +227,7 @@ contract InheritanceManager is ERC1155, AccessControl {
         return newTokenId;
     }
 
-    // ── View Helpers ───────────────────────────────────────
+    // -- View Helpers ---------------------------------------
     function getSuccession(uint256 propertyId) external view returns (
         string memory deathCertCID,
         uint256 initiatedAt,

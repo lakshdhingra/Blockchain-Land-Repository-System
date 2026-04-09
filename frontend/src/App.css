@@ -1,0 +1,422 @@
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.header h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.auth-panel {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.auth-panel--notice .auth-panel__notice {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.auth-panel--notice code {
+  font-size: 0.75rem;
+}
+
+.auth-panel__status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.auth-panel--signed-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.auth-panel__user {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.auth-panel__label {
+  font-weight: 600;
+  color: #444;
+}
+
+.auth-panel__email {
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+}
+
+.auth-panel__title {
+  margin: 0 0 0.65rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 320px;
+}
+
+.auth-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.auth-form__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.auth-form input {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.9rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.auth-form__error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #b91c1c;
+}
+
+.auth-form__info {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #166534;
+}
+
+.auth-form__submit {
+  margin-top: 0.25rem;
+  align-self: flex-start;
+}
+
+.auth-panel__switch {
+  margin: 0.65rem 0 0;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  color: #1d4ed8;
+}
+
+.btn-secondary {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: 1px solid #999;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.btn-secondary:hover {
+  background: #f5f5f5;
+}
+
+.wallet-row {
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.btn-primary {
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 1px solid #333;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.btn-primary:hover {
+  background: #f5f5f5;
+}
+
+.wallet-address {
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+  word-break: break-all;
+  text-align: left;
+}
+
+.network-meta {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  border-left: 3px solid #ccc;
+}
+
+.network-meta__label {
+  font-weight: 600;
+  color: #444;
+}
+
+.network-meta--ok {
+  background: #f0fdf4;
+  border-left-color: #16a34a;
+  color: #166534;
+}
+
+.network-meta--warn {
+  background: #fffbeb;
+  border-left-color: #d97706;
+  color: #92400e;
+}
+
+.network-banner {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.network-banner--hint {
+  background: #fffbeb;
+  border-color: #d97706;
+}
+
+.network-banner__text {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: #78350f;
+}
+
+.network-banner__btn {
+  margin: 0;
+}
+
+.contract-meta {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: #555;
+  text-align: left;
+}
+
+.contract-meta code {
+  font-size: 0.8rem;
+}
+
+.partition-demo-row {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  text-align: left;
+}
+
+.partition-demo-hint {
+  font-size: 0.75rem;
+  color: #666;
+  max-width: 280px;
+}
+
+.partition-demo-hint code {
+  font-size: 0.7rem;
+}
+
+.tx-pending {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  background: #f0f0f0;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.land-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 520px) {
+  .land-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.land-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 1rem;
+  text-align: left;
+}
+
+.land-id {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.land-token {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.land-ipfs {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eee;
+}
+
+.land-ipfs__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.land-ipfs__btn {
+  display: inline-block;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  border: 1px solid #999;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.land-ipfs__btn:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.land-ipfs__btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.land-ipfs__error {
+  margin: 0.4rem 0 0;
+  font-size: 0.75rem;
+  color: #b91c1c;
+}
+
+.land-ipfs__cid {
+  margin: 0.5rem 0 0.35rem;
+  font-size: 0.7rem;
+  word-break: break-all;
+}
+
+.land-ipfs__cid-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.land-ipfs__cid code {
+  font-size: 0.68rem;
+}
+
+.land-ipfs__preview {
+  margin-top: 0.35rem;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #ddd;
+  background: #fafafa;
+}
+
+.land-ipfs__preview img {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+}
+
+.land-details {
+  margin: 0;
+}
+
+.land-details > div {
+  margin-bottom: 0.5rem;
+}
+
+.land-details dt {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.land-details dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+
+.land-owner {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
+.land-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.land-actions button {
+  flex: 1;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  background: #fafafa;
+  border-radius: 4px;
+}
+
+.land-actions button:hover {
+  background: #eee;
+}
+
+.land-actions button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

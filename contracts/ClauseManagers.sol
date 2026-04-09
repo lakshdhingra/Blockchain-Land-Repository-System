@@ -17,9 +17,9 @@ import "./PropertyRegistry.sol";
  * 6. Stamp duty event emitted for external payment tracking
  *
  * FLAG CONDITIONS (enforced here):
- * - Sale price < 60% market rate → immediate flag
- * - Any co-owner signs within 5 minutes of proposal → coercion flag
- * - Not all consents obtained after 180 days → missing heir flag
+ * - Sale price < 60% market rate -> immediate flag
+ * - Any co-owner signs within 5 minutes of proposal -> coercion flag
+ * - Not all consents obtained after 180 days -> missing heir flag
  */
 contract JointSaleManager is AccessControl {
 
@@ -92,7 +92,7 @@ contract JointSaleManager is AccessControl {
         // Status update
         registry.setStatus(propertyId, PropertyRegistry.Status.JOINT_SALE_PROPOSED);
 
-        // Check for undervalue — emit event for rule engine to pick up
+        // Check for undervalue - emit event for rule engine to pick up
         if (saleValue * 10000 < marketValue * UNDERVALUE_BPS) {
             emit UndervalueFlagTriggered(propertyId, saleValue, marketValue);
         }
@@ -157,7 +157,7 @@ contract JointSaleManager is AccessControl {
 
         PropertyRegistry.NoticeWindow memory nw = registry.getNoticeWindow(propertyId);
         require(nw.closed, "Notice window still open");
-        require(nw.objectionCount == 0, "Has objections — cannot execute");
+        require(nw.objectionCount == 0, "Has objections - cannot execute");
 
         PropertyRegistry.Property memory prop = registry.getProperty(propertyId);
 
@@ -206,17 +206,17 @@ contract JointSaleManager is AccessControl {
 }
 
 
-// ══════════════════════════════════════════════════════════════════
+// =================================================================
 // PARTITION MANAGER
-// ══════════════════════════════════════════════════════════════════
+// =================================================================
 
 /**
  * @title PartitionManager
- * @dev Handles partition clause — divides one property into multiple.
+ * @dev Handles partition clause - divides one property into multiple.
  *
  * MECHANISM:
  * 1. Any co-owner submits partition proposal with new boundary GeoJSON CIDs
- * 2. Area validation: sum of new parcels must equal original ± 2%
+ * 2. Area validation: sum of new parcels must equal original +/- 2%
  * 3. All co-owners must approve boundary map
  * 4. Independent surveyor submits confirmation hash
  * 5. 60-day public notice window (adjacent owners)
@@ -271,7 +271,7 @@ contract PartitionManager is AccessControl {
 
     /**
      * @dev Submit a partition proposal.
-     * newAreas[] must sum to original area ± 2%.
+     * newAreas[] must sum to original area +/- 2%.
      */
     function proposePartition(
         uint256 propertyId,
@@ -298,7 +298,7 @@ contract PartitionManager is AccessControl {
             }
         }
 
-        // Area tolerance check (± 2%)
+        // Area tolerance check (+/- 2%)
         uint256 tolerance = (prop.areaSqft * AREA_TOLERANCE_BPS) / 10000;
         bool areaValid = (sumAreas >= prop.areaSqft - tolerance) &&
                          (sumAreas <= prop.areaSqft + tolerance);

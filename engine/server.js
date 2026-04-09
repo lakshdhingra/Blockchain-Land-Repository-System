@@ -3,6 +3,9 @@
  * Serves property data, flag status, and contract interactions
  * to the React frontend dashboard.
  *
+ * Wallet-signed land buy/sell flows use engine/landRegistry.js from the Vite app
+ * (see frontend/src/services/landService.js), not this read-only API.
+ *
  * Run: node engine/server.js
  * Base URL: http://localhost:3001
  */

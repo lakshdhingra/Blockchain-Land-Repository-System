@@ -1,0 +1,49 @@
+[
+  {
+    "inputs": [
+      { "internalType": "uint256", "name": "propertyId", "type": "uint256" }
+    ],
+    "name": "approvePartition",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "uint256", "name": "propertyId", "type": "uint256" },
+      { "internalType": "string", "name": "surveyorCID", "type": "string" }
+    ],
+    "name": "confirmSurvey",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "uint256", "name": "propertyId", "type": "uint256" },
+      { "internalType": "address[]", "name": "newOwners", "type": "address[]" },
+      { "internalType": "uint256[]", "name": "newAreas", "type": "uint256[]" },
+      { "internalType": "string[]", "name": "newBoundaryCIDs", "type": "string[]" }
+    ],
+    "name": "proposePartition",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "uint256", "name": "propertyId", "type": "uint256" }
+    ],
+    "name": "getProposal",
+    "outputs": [
+      { "internalType": "address", "name": "proposer", "type": "address" },
+      { "internalType": "uint256", "name": "proposedAt", "type": "uint256" },
+      { "internalType": "bool", "name": "surveyorConfirmed", "type": "bool" },
+      { "internalType": "bool", "name": "completed", "type": "bool" },
+      { "internalType": "address[]", "name": "newOwners", "type": "address[]" },
+      { "internalType": "uint256[]", "name": "newAreas", "type": "uint256[]" }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  }
+]
